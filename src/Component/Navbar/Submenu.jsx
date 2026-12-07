@@ -1,289 +1,124 @@
-import React, { useContext } from 'react'
-import { NavLink } from 'react-router-dom'
-import { MyContext } from './Context'
+import React, { useContext, useState } from 'react';
+import { NavLink } from 'react-router-dom';
+import { MyContext } from './Context';
 
-
-
+const menuTree = {
+  main: {
+    title: 'منوی اصلی',
+    items: [
+      { label: 'فروشگاه', next: 'shop', icon: 'bi-shop' },
+      { label: 'محصولات و خدمات', next: 'services', icon: 'bi-grid-fill' },
+      { label: 'جشنواره‌ها', icon: 'bi-gift-fill' },
+      { label: 'پشتیبانی ۲۴/۷', icon: 'bi-headset' },
+      { label: 'همکاری با ما', icon: 'bi-briefcase-fill' },
+      { label: 'وبلاگ و اخبار', icon: 'bi-newspaper' },
+      { label: 'ترابرد به ایرانسل', icon: 'bi-arrow-left-right', highlight: true },
+    ],
+  },
+  shop: {
+    title: 'فروشگاه ایرانسل',
+    parent: 'main',
+    items: [
+      { label: 'خرید سیم‌کارت', next: 'simcards' },
+      { label: 'خرید بسته اینترنت', next: 'packages' },
+      { label: 'مودم و دستگاه‌ها' },
+      { label: 'حراج شماره‌های رند' },
+      { label: 'پرداخت قبض سیم‌کارت دائمی' },
+      { label: 'خرید آنلاین شارژ ایرانسل' },
+    ],
+  },
+  simcards: {
+    title: 'خرید سیم‌کارت',
+    parent: 'shop',
+    items: [
+      { label: 'سیم‌کارت دائمی ۰۹۰۰' },
+      { label: 'سیم‌کارت دائمی' },
+      { label: 'سیم‌کارت اعتباری' },
+      { label: 'سیم‌کارت ویژه مودم TD-LTE' },
+      { label: 'جستجوی سریع شماره دلخواه' },
+    ],
+  },
+  packages: {
+    title: 'خرید بسته اینترنت',
+    parent: 'shop',
+    items: [
+      { label: 'بسته اینترنت همراه 4G / 5G' },
+      { label: 'بسته اینترنت ثابت TD-LTE' },
+      { label: 'بسته اینترنت چندکاربره' },
+      { label: 'بسته اینترنت رومینگ' },
+      { label: 'بسته‌های مکالمه و ترکیبی' },
+    ],
+  },
+  services: {
+    title: 'محصولات و خدمات',
+    parent: 'main',
+    items: [
+      { label: 'سوپراپلیکیشن ایرانسل‌من' },
+      { label: 'اینترنت پرسرعت نسل ۵ (5G)' },
+      { label: 'محصولات و خدمات دیجیتال' },
+      { label: 'باشگاه مشتریان شماره‌های رند' },
+    ],
+  },
+};
 
 function Submenu() {
-    const { menuHamburger, setMenuHamburger } = useContext(MyContext);
-    const { menuHeight, setMenuHeight } = useContext(MyContext)
+  const { menuHamburger, setMenuHamburger } = useContext(MyContext);
+  const [activeKey, setActiveKey] = useState('main');
 
-    const openHeight = {
-        height: (menuHeight - 4) + "px"
-    }
+  const currentMenu = menuTree[activeKey] || menuTree.main;
 
-    const closeHeight = {
-        height: "0px"
-    }
+  if (!menuHamburger) return null;
 
-    document.querySelectorAll(".submenu>li").forEach((self) => {
-        self.addEventListener("click", (e) => {
-            if (self.getAttribute("data-information")) {
-                let arr = []
-                let LiAttr = self.getAttribute("data-information")
-                document.querySelectorAll(".submenu-container ul").forEach((_ul) => {
-                    let UlAttr = _ul.getAttribute("data-information")
-                    if (LiAttr === UlAttr) {
-                        _ul.style.left = "0px"
-                        _ul.childNodes.forEach((para) => {
-                            arr.push(para.offsetHeight)
-                        })
-                        let temp = arr.reduce((total, value) => total + value)
-                        setMenuHeight(temp)
-                    }
-                    _ul.classList.remove("come-in")
-                    if (_ul.getAttribute("style") === "left: 0px;") {
-                        document.querySelectorAll(".submenu-container ul").forEach((item) => {
-                            item.classList.remove("come-in")
-                        })
-                        _ul.classList.add("come-in")
-                    }
-                })
-            }
-        })
-    })
+  return (
+    <div className="lg:hidden bg-zinc-950 text-white border-t border-white/10 shadow-2xl animate-fadeIn">
+      {currentMenu.parent && (
+        <button
+          type="button"
+          onClick={() => setActiveKey(currentMenu.parent)}
+          className="w-full flex items-center justify-between px-5 py-3.5 bg-zinc-900 text-amber-400 font-bold text-sm border-b border-white/10"
+        >
+          <i className="bi bi-arrow-left inline-flex"></i>
+          <span className="flex items-center gap-2">
+            <span>بازگشت به {menuTree[currentMenu.parent].title}</span>
+            <i className="bi bi-arrow-right inline-flex"></i>
+          </span>
+        </button>
+      )}
 
-
-    document.querySelectorAll(".submenu-container li[type='back']").forEach((_back) => {
-        _back.addEventListener("click", () => {
-            const arr = []
-            // *******************************
-            document.querySelectorAll(".submenu-container ul").forEach((pop) => {
-                pop.classList.remove("come-in")
-                if (pop.getAttribute("style") === "left: 0px;") {
-                    document.querySelectorAll(".submenu-container ul").forEach((teh) => {
-                        if (teh.getAttribute("style") === "left: 0px;") {
-                            teh.classList.remove("come-in")
-                        }
-                    })
-                    pop.classList.add("come-in")
-                }
-            })
-            _back.parentElement.classList.remove("come-in")
-            // ***************************************
-            _back.parentElement.style.left = "-100%"
-            const _backParentAttr = _back.parentElement.getAttribute("data-information");
-            document.querySelectorAll(".submenu-container li").forEach((_li) => {
-                const _liAttr = _li.getAttribute("data-information")
-                if (_backParentAttr === _liAttr) {
-                    const liParent = _li.parentElement;
-                    liParent.childNodes.forEach((para) => {
-                        const _height = para.offsetHeight;
-                        arr.push(_height)
-                    })
-                }
-            })
-            const temp = arr.reduce((total, value) => total + value)
-            setMenuHeight(temp)
-        })
-    })
-
-
-    return (
-        <div style={menuHamburger ? (openHeight) : (closeHeight)} className="submenu-container overflow-hidden lg:hidden">
-            <ul className="submenu come-in main-menu">
-                <li data-information="shop">
-                    <NavLink className='flex justify-between items-center'><i className="bi bi-arrow-left inline-flex"></i>فروشگاه</NavLink>
-                </li>
-                <li data-information="products-and-services">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>محصول و خدمات</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>جشنواره ها</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>پشتیبانی</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>همکاری با ما</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>وبلاگ</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>اخبار</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>ترابرد به ایرانسل</NavLink>
-                </li>
-            </ul>
-
-            <ul className='submenu submenu-one' data-information="shop">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li data-information="buy-simcard">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>خرید سیم کارت</NavLink>
-                </li>
-                <li data-information="package-purchase">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>خرید بسته</NavLink>
-                </li>
-                <li data-information="products">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>دستگاه ها</NavLink>
-                </li>
-                <li data-information="rand-numbers-auction">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>حراج شماره های رند</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>پرداخت قبض سیم کارت دایمی</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>خرید آنلاین شارژ ایرانسل</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>دریافت شارژ یا اینترنت اضطراری</NavLink>
-                </li>
-            </ul>
-
-            <ul className='submenu submenu-one' data-information="buy-simcard">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">جستجوی سریع شماره سیم کارت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">سیم کارت اعتباری</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">سیم کارت دایمی</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">سیم کارت دایمی 0900</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>سیم کارت حرفه ای</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>سیم کارت ویژه مودم ثابت TD-LTE</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>دریافت شارژ یا اینترنت اضطراری</NavLink>
-                </li>
-            </ul>
-
-            <ul className='submenu submenu-one' data-information="package-purchase">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end"><span className="mx-1">4g</span>بسته اینترنت همراه</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">بسته اینترنت ثابت TDLTE</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">بسته اینترنت رومینگ</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">بسته های اختصاصی</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>بسته فعالسازی مجدد مودم TDLTE</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>بسته مکالمه</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink>بسته های ترکیبی</NavLink>
-                </li>
-                <li className='flex justify-end'>
-                    <NavLink className="rtl">بسته بوم و بوم+</NavLink>
-                </li>
-            </ul>
-
-
-            <ul className='submenu submenu-one' data-information="products">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">خرید مودم+ سیم کارت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">خرید گوشی</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">خرید تجهیزات خانه هوشمند</NavLink>
-                </li>
-            </ul>
-
-
-            <ul className='submenu submenu-one' data-information="rand-numbers-auction">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">پرتال حراج شماره های رند</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">باشگاه مشتریان شماره های رند</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">خرید تجهیزات خانه هوشمند</NavLink>
-                </li>
-            </ul>
-
-
-            <ul className='submenu submenu-one' data-information="products-and-services">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li data-information="simcard-services">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>خدمات سیم کارت</NavLink>
-                </li>
-                <li data-information="rond-numbers">
-                    <NavLink className="flex justify-end">باشگاه مشتریان شماره های رند</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">خرید تجهیزات خانه هوشمند</NavLink>
-                </li>
-            </ul>
-
-
-            <ul className='submenu submenu-one' data-information="simcard-services">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li data-information="charging-and-payment-methods">
-                    <NavLink className="flex justify-between items-center"><i className="bi bi-arrow-left inline-flex"></i>روش های شارژ و پرداخت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">اینترنت پر سرعت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">محصولات و خدمات دیجیتال</NavLink>
-                </li>
-            </ul>
-
-
-            <ul className='submenu submenu-one' data-information="charging-and-payment-methods">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">روش های شارژ سیمکارت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">روش های پرداخت قبض سیمکارت</NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">روش های خرید</NavLink>
-                </li>
-            </ul>
-
-            <ul className='submenu submenu-one' data-information="rond-numbers">
-                <li type="back">
-                    <NavLink className="flex justify-between items-center">بازگشت<i className="bi bi-arrow-right inline-flex"></i></NavLink>
-                </li>
-                <li>
-                    <NavLink className="flex justify-end">شماره های رند</NavLink>
-                </li>
-                
-            </ul>
-        </div>
-    )
+      <ul className="divide-y divide-white/10">
+        {currentMenu.items.map((item) => (
+          <li key={item.label}>
+            {item.next ? (
+              <button
+                type="button"
+                onClick={() => setActiveKey(item.next)}
+                className="w-full flex items-center justify-between px-5 py-3.5 hover:bg-white/5 transition text-right font-bold text-sm"
+              >
+                <i className="bi bi-chevron-left text-amber-400 text-xs inline-flex"></i>
+                <span className="flex items-center gap-2.5">
+                  <span>{item.label}</span>
+                  {item.icon && <i className={`bi ${item.icon} text-amber-400 inline-flex`}></i>}
+                </span>
+              </button>
+            ) : (
+              <NavLink
+                to="/"
+                onClick={() => setMenuHamburger(false)}
+                className={`flex items-center justify-end gap-2.5 px-5 py-3.5 text-sm font-bold transition ${
+                  item.highlight
+                    ? 'bg-amber-400/10 text-amber-400 hover:bg-amber-400/20'
+                    : 'hover:bg-white/5 text-zinc-100'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.icon && <i className={`bi ${item.icon} text-amber-400 inline-flex`}></i>}
+              </NavLink>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-export default Submenu
+export default Submenu;

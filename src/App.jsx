@@ -1,19 +1,20 @@
-import React from 'react'
-import Footer from './Component/footer/Footer'
-import Main from './Component/Main/Main'
-import { ContextHandler } from './Component/Navbar/Context'
-import Navbar from './Component/Navbar/Navbar'
+import React, { Suspense, lazy } from 'react';
+import Main from './Component/Main/Main';
+import { ContextHandler } from './Component/Navbar/Context';
+import Navbar from './Component/Navbar/Navbar';
+
+const Footer = lazy(() => import('./Component/footer/Footer'));
 
 function App() {
   return (
-    <>
-      <ContextHandler>
-        <Navbar />
-        <Main />
+    <ContextHandler>
+      <Navbar />
+      <Main />
+      <Suspense fallback={<div className="h-40 bg-zinc-950" />}>
         <Footer />
-      </ContextHandler>
-    </>
-  )
+      </Suspense>
+    </ContextHandler>
+  );
 }
 
-export default App
+export default App;
