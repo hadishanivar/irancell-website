@@ -1,61 +1,91 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react';
 
 function NavLeft() {
-    const [account, setAccount] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false);
 
-    const AddAcoount = () => {
-        setAccount(!account)   
-    }
-
-    useEffect(()=>{
-        const mq = window.matchMedia("(max-width:1024px)")
-        if (mq.matches) {
-            const _height = document.querySelector(".menu-open").scrollHeight
-            if (account) {
-                document.querySelector(".account>span:nth-of-type(2)").style.transform = ` rotate(180deg) `
-                document.querySelector(".menu-open").style.height = `${_height}px`
-            } else {
-                document.querySelector(".account>span:nth-of-type(2)").style.transform = ` unset `
-                document.querySelector(".menu-open").style.height = `0px`
-            }
-        }
-    },[account])
-  
-    return (
-        <div className='nav-left w-full lg:w-[15%]'>
-            <section className='flex p-3  lg:flex-col lg:p-3 lg:pl-6'>
-                <div className='nav-left-icons self-yellow w-[50%] flex end lg:order-1 lg:w-auto lg:mt-5'>
-                    <ul className='w-full flex'>
-                        <li className='flex items-center'>
-                            <p className='font-bold'>EN</p>
-                            <span className='mx-1'><i className="bi bi-globe"></i></span>
-                        </li>
-                        <li onClick={AddAcoount} className='flex mx-6 account relative'>
-                            <span><i className='bi bi-person'></i></span>
-                            <span className='transition'><i className="bi bi-arrow-down mx-1"></i></span>
-                            <ul className='hidden lg:block lg:absolute account-desktop'>
-                                <li className='p-3 flex justify-end'>ورود / ثبت نام</li>
-                                <li className='p-3 flex justify-end'>پیگیری سفارش</li>
-                            </ul>
-                        </li>
-                        <li>
-                            <i className="bi bi-basket3-fill"></i>
-                        </li>
-                    </ul>
-                </div>
-                <div className='text-white w-[50%] flex justify-end items-center self-yellow lg:order-0 lg:w-auto lg:justify-start'>
-                    <p className='cursor-pointer'>مشترکان سازمانی</p>
-                    <span className='inline-flex ml-2'><i className="bi bi-file-earmark-person-fill inline-flex cursor-pointer"></i></span>
-                </div>
-            </section>
-            <div className="menu-open text-white lg:hidden">
-                <ul>
-                    <li className='p-3 flex justify-end'>ورود / ثبت نام<i className="bi bi-door-open pl-2"></i></li>
-                    <li className='p-3 flex justify-end'>پیگیری سفارش<i className="bi bi-truck pl-2"></i></li>
-                </ul>
-            </div>
+  return (
+    <div className="nav-left w-full lg:w-[17%] bg-zinc-950 text-white">
+      <section className="flex items-center justify-between px-4 py-2.5 lg:h-full lg:flex-col lg:justify-center lg:gap-2 lg:px-4 lg:py-3">
+        {/* Top/Right Enterprise Link */}
+        <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 hover:text-amber-300 transition cursor-pointer">
+          <span>مشترکان سازمانی</span>
+          <i className="bi bi-building-check text-sm inline-flex"></i>
         </div>
-    )
+
+        {/* Utility Icons: Language, Account, Cart */}
+        <div className="nav-left-icons flex items-center gap-4 text-amber-400">
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-xs font-bold text-amber-400 hover:bg-amber-400 hover:text-zinc-950 transition"
+            aria-label="تغییر زبان به انگلیسی"
+          >
+            <span>EN</span>
+            <i className="bi bi-globe2 inline-flex text-sm"></i>
+          </button>
+
+          <div className="relative group">
+            <button
+              type="button"
+              onClick={() => setAccountOpen((prev) => !prev)}
+              className="flex items-center gap-1 rounded-full bg-white/5 px-2.5 py-1 text-amber-400 hover:bg-white/15 transition"
+              aria-expanded={accountOpen}
+              aria-label="حساب کاربری"
+            >
+              <i className="bi bi-person-circle inline-flex text-base"></i>
+              <i
+                className={`bi bi-chevron-down inline-flex text-[11px] transition-transform duration-200 ${
+                  accountOpen ? 'rotate-180' : ''
+                }`}
+              ></i>
+            </button>
+
+            {/* Desktop Dropdown */}
+            <ul className="hidden lg:group-hover:block lg:focus-within:block absolute left-0 top-full pt-2 z-50 w-48">
+              <div className="rounded-2xl bg-zinc-900 border border-white/10 shadow-2xl overflow-hidden text-sm text-white">
+                <li className="px-4 py-3 flex items-center justify-end gap-2 hover:bg-amber-400 hover:text-zinc-950 transition cursor-pointer border-b border-white/10 font-medium">
+                  <span>ورود به ایرانسل‌من</span>
+                  <i className="bi bi-box-arrow-in-left inline-flex"></i>
+                </li>
+                <li className="px-4 py-3 flex items-center justify-end gap-2 hover:bg-amber-400 hover:text-zinc-950 transition cursor-pointer font-medium">
+                  <span>پیگیری سفارش</span>
+                  <i className="bi bi-truck inline-flex"></i>
+                </li>
+              </div>
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            className="relative flex items-center justify-center rounded-full bg-white/5 p-1.5 text-amber-400 hover:bg-amber-400 hover:text-zinc-950 transition"
+            aria-label="سبد خرید"
+          >
+            <i className="bi bi-bag-check-fill inline-flex text-base"></i>
+            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-black text-zinc-950">
+              ۰
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* Mobile Account Drawer */}
+      <div
+        className={`lg:hidden overflow-hidden transition-all duration-300 bg-zinc-900 ${
+          accountOpen ? 'max-h-32 border-t border-white/10' : 'max-h-0'
+        }`}
+      >
+        <ul className="divide-y divide-white/10 text-sm">
+          <li className="px-5 py-3 flex items-center justify-end gap-2 hover:bg-white/5 cursor-pointer">
+            <span>ورود / ثبت‌نام در ایرانسل‌من</span>
+            <i className="bi bi-door-open text-amber-400"></i>
+          </li>
+          <li className="px-5 py-3 flex items-center justify-end gap-2 hover:bg-white/5 cursor-pointer">
+            <span>پیگیری سفارش‌های فروشگاه</span>
+            <i className="bi bi-truck text-amber-400"></i>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
 }
 
-export default NavLeft
+export default NavLeft;

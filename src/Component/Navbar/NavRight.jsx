@@ -1,65 +1,60 @@
-import React, { useContext, useEffect } from 'react'
-import Logo from "../../img/logo.png"
-import { MyContext } from './Context'
-import DesktopMenu from './DesktopMenu'
-
+import React, { useContext } from 'react';
+import Logo from '../../img/optimized/logo.webp';
+import { MyContext } from './Context';
+import DesktopMenu from './DesktopMenu';
 
 function NavRight() {
-  const {menuHamburger , setMenuHamburger} = useContext(MyContext)
-  const {menuHeight , setMenuHeight} = useContext(MyContext)
-
-
-
-  const MenuHam = () =>{
-    setMenuHamburger(!menuHamburger)
-    const arr=[]
-    document.querySelectorAll(".submenu-container .come-in").forEach((el)=>{
-      el.childNodes.forEach((para)=>{
-        const _height = para.offsetHeight;
-        arr.push(_height)
-      })
-    })
-    if(arr.length !==0){
-      const temp = arr.reduce((total,value)=>total+value)
-      setMenuHeight(temp)
-    }
-  }
-
-
-  // useEffect(()=>{
-  //   if(menuHamburger){
-  //     setTimeout(()=>{
-  //       document.querySelector(".slider-container").style.marginTop = "-4px"
-  //     },20)
-      
-  //   }else{
-  //     setTimeout(()=>{
-  //       document.querySelector(".slider-container").style.marginTop = "0px"
-  //     },20)
-  //   }
-  // },[menuHamburger])
+  const { menuHamburger, setMenuHamburger } = useContext(MyContext);
 
   return (
-    <div className='nav-right bg-yellow w-full lg:w-[85%] p-3 flex items-center'>
-        <section className='flex flex-wrap w-full lg:hidden'>
-            <div className='w-[60%] flex'>
-              <div className='w-[50%]'>
-                <figure><img src={Logo} alt="" /></figure>
-              </div>
-              <div className='w-[50%] flex items-center'>
-                <form className='w-full flex items-center form-menu relative'>
-                <input className='w-full search' type="search" />
-                <i className="bi bi-search"></i>
-                </form>
-              </div>
-            </div>
-            <div className='w-[40%] flex items-center justify-end'>
-              <i onClick={MenuHam} className={menuHamburger?(`bi bi-x-lg hamburger-menu transition`):(`bi bi-justify hamburger-menu transition`)}></i>
-            </div>
-        </section>
-        <DesktopMenu/>
+    <div className="nav-right bg-[#ffcc00] w-full lg:w-[83%] px-4 py-2.5 lg:px-6 lg:py-2 flex items-center shadow-inner">
+      {/* Mobile Header Bar */}
+      <section className="flex items-center justify-between w-full lg:hidden gap-3">
+        <div className="flex items-center gap-3 flex-1">
+          <a href="/" className="shrink-0" aria-label="صفحه اصلی ایرانسل">
+            <figure className="w-[74px] h-[40px]">
+              <img
+                src={Logo}
+                alt="لوگوی ایرانسل"
+                width="74"
+                height="40"
+                className="w-full h-full object-contain"
+              />
+            </figure>
+          </a>
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="relative flex-1 max-w-[230px]"
+            role="search"
+          >
+            <input
+              className="w-full rounded-full bg-black/10 border border-black/10 focus:bg-white focus:border-zinc-900 outline-none py-1.5 pr-3.5 pl-8 text-xs font-medium text-right text-zinc-900 placeholder:text-zinc-700 transition"
+              type="search"
+              placeholder="جستجو در ایرانسل..."
+              aria-label="جستجو"
+            />
+            <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-zinc-800 text-xs"></i>
+          </form>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuHamburger((prev) => !prev)}
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-950/10 hover:bg-zinc-950/20 text-zinc-950 transition"
+          aria-label={menuHamburger ? 'بستن منو' : 'باز کردن منو'}
+          aria-expanded={menuHamburger}
+        >
+          <i
+            className={`text-2xl inline-flex transition-transform duration-200 ${
+              menuHamburger ? 'bi bi-x-lg rotate-90' : 'bi bi-list'
+            }`}
+          ></i>
+        </button>
+      </section>
+
+      <DesktopMenu />
     </div>
-  )
+  );
 }
 
-export default NavRight
+export default NavRight;

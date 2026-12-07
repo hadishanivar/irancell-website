@@ -1,74 +1,66 @@
-import React from 'react'
+import React from 'react';
+
+const footerColumns = [
+  {
+    title: 'فروشگاه',
+    links: ['خرید سیم‌کارت', 'خرید مودم 5G / TD-LTE', 'خرید بسته اینترنت', 'حراج شماره‌های رند'],
+  },
+  {
+    title: 'محصولات و خدمات',
+    links: [
+      'اینترنت پرسرعت نسل ۵',
+      'سوپراپلیکیشن ایرانسل‌من',
+      'رومینگ بین‌الملل',
+      'آهنگ پیشواز',
+      'خدمات سازمانی',
+    ],
+  },
+  {
+    title: 'جشنواره و کمپین‌ها',
+    links: [
+      'جشنواره‌های ایرانسلی',
+      'کمپین حذف قبض کاغذی',
+      'شارژ شگفت‌انگیز پلکانی',
+      'کد شگفتی‌های ایرانسل',
+    ],
+  },
+  {
+    title: 'اطلاع‌رسانی',
+    links: ['وبلاگ ایرانسل', 'اخبار و تازه‌ها', 'اعلان‌های شبکه', 'مناقصه‌ها و مزایده‌ها'],
+  },
+  {
+    title: 'پشتیبانی',
+    links: ['تماس با ما (۷۰۰)', 'مناطق تحت پوشش 5G', 'مراکز خدمات ایرانسل', 'سوالات متداول'],
+  },
+  {
+    title: 'درباره ایرانسل',
+    links: ['معرفی ایرانسل', 'گزارش پایداری', 'فرصت‌های شغلی', 'لوگو و هویت بصری'],
+  },
+];
 
 function FooterDesktop() {
-    return (
-        <section className='footer-desktop-wrapper hidden md:block w-[90%] mx-auto 2xl:w-[100%]'>
-
-            <ul className='flex flex-row-reverse flex-wrap xl:flex-nowrap xl:justify-around'>
-                
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>فروشگاه</h2>
-                <ul className='mt-2'>
-                    <li>خرید سیم کارت</li>
-                    <li>خرید مودم</li>
-                    <li>خرید بسته اینترنت</li>
-                </ul>
-            </li>
-
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>محصولات و خدمات</h2>
-                <ul className='mt-2'>
-                    <li>اینترنت پرسرعت</li>
-                    <li>برنامه های کاربردی</li>
-                    <li>رومینگ</li>
-                    <li>آهنگ پیشواز</li>
-                    <li>محصولات و خدمات دیجیتال</li>
-                    <li>مدیریت سیم کارت های فعال</li>
-                </ul>
-            </li>
-
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>جشنواره</h2>
-                <ul className='mt-2'>
-                    <li>جشنواره های ایرانسلی</li>
-                    <li>کمپین حذف قبض کاغذی</li>
-                    <li>شارژ شگفت انگیز پلکانی</li>
-                    <li>کد شگفتی های ایرانسل</li>
-                </ul>
-            </li>
-
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>اطلاع رسانی</h2>
-                <ul className='mt-2'>
-                    <li>وبلاگ</li>
-                    <li>اخبار</li>
-                    <li>اعلان های شبکه</li>
-                    <li>نظرسنجی سازمان تنظیم مقررات</li>
-                </ul>
-            </li>
-
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>پشتیبانی</h2>
-                <ul className='mt-2'>
-                    <li>تماس با ما</li>
-                    <li>مناطق تحت پوشش</li>
-                    <li>مراکز ارتباط با ایرانسل</li>
-                </ul>
-            </li>
-
-            <li className='w-[30%] footer-nav-items text-right text-white m-2 xl:w-fit'>
-                <h2>درباره ایرانسل</h2>
-                <ul className='mt-2'>
-                    <li>معرفی ایرانسل</li>
-                    <li>مزایای ایرانسل</li>
-                    <li>لوگو های ایرانسل</li>
-                </ul>
-            </li>
-
-            </ul>
-
-        </section>
-    )
+  return (
+    <section dir="rtl" className="hidden md:grid md:grid-cols-3 lg:grid-cols-6 gap-8">
+      {footerColumns.map((col) => (
+        <div key={col.title} className="text-right">
+          <h2 className="text-base font-black text-white flex items-center gap-2 pb-3 border-b border-white/10">
+            <span className="h-2 w-2 rounded-full bg-[#ffcc00]"></span>
+            <span>{col.title}</span>
+          </h2>
+          <ul className="mt-4 space-y-2.5">
+            {col.links.map((link) => (
+              <li
+                key={link}
+                className="text-sm text-zinc-400 hover:text-[#ffcc00] hover:-translate-x-1 transition-all duration-200 cursor-pointer font-medium"
+              >
+                {link}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
 }
 
-export default FooterDesktop
+export default FooterDesktop;

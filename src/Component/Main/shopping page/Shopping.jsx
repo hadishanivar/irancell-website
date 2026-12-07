@@ -1,315 +1,152 @@
-import React, { useEffect } from 'react';
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css/bundle";
-import { EffectFlip, Pagination, Navigation } from "swiper";
+import React, { useState } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/pagination';
 import ShoppingDesktop from './ShoppingDesktop';
+import { shopCategories } from '../../../data/siteData';
 
 function Shopping() {
+  const [openCategoryId, setOpenCategoryId] = useState(shopCategories[0].id);
 
+  const toggleAccordion = (id) => {
+    setOpenCategoryId((prev) => (prev === id ? '' : id));
+  };
 
-    useEffect(() => {
-        const _height = document.querySelector(".accordion-1 section").scrollHeight + 50;
-        document.querySelector(".accordion-1 section").style.height = `${_height}px`
-        document.querySelector(".accordion-1").classList.add("active")
-        document.querySelector(".accordion-1 i").style.transform = `rotateX(180deg)`;
-        document.querySelector(".accordion-1 section").addEventListener("click", (e) => {
-            e.stopPropagation()
-        })
-    }, [])
+  return (
+    <section id="shop" className="shopping py-14 sm:py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div dir="rtl" className="flex items-center justify-between shopping-top">
+          <div>
+            <span className="inline-block text-xs font-extrabold text-amber-600 mb-1">
+              خرید آنلاین و تحویل سریع
+            </span>
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-zinc-900">
+              فروشگاه اینترنتی ایرانسل
+            </h2>
+          </div>
 
+          <a
+            href="#store"
+            onClick={(e) => e.preventDefault()}
+            className="group inline-flex items-center gap-2 rounded-full bg-zinc-950 hover:bg-zinc-800 text-[#ffcc00] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-extrabold transition shadow-md"
+          >
+            <span>ورود به فروشگاه</span>
+            <i className="bi bi-arrow-left inline-flex transition-transform group-hover:-translate-x-1"></i>
+          </a>
+        </div>
 
+        {/* Mobile / Tablet Accordion */}
+        <div dir="rtl" className="mt-8 space-y-4 lg:hidden">
+          {shopCategories.map((category) => {
+            const isOpen = openCategoryId === category.id;
+            return (
+              <div
+                key={category.id}
+                className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
+                  isOpen
+                    ? 'border-[#ffcc00] bg-amber-50/20 shadow-lg'
+                    : 'border-zinc-200 bg-zinc-50/70'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleAccordion(category.id)}
+                  className="w-full flex items-center justify-between p-4 text-right"
+                  aria-expanded={isOpen}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl transition ${
+                        isOpen
+                          ? 'bg-[#ffcc00] text-zinc-950'
+                          : 'bg-white border border-zinc-200 text-zinc-700'
+                      }`}
+                    >
+                      <i className={`bi ${category.icon} text-lg inline-flex`}></i>
+                    </div>
+                    <span className="text-base font-black text-zinc-900">
+                      {category.title}
+                    </span>
+                  </div>
 
-    const accordionHandler = (e) => {
-        e.stopPropagation()
-        const current = e.currentTarget;
-        const _height = current.querySelector("section.slider-wrapper").scrollHeight + 50;
+                  <i
+                    className={`bi bi-chevron-down text-zinc-700 transition-transform duration-300 ${
+                      isOpen ? 'rotate-180 text-amber-600' : ''
+                    }`}
+                  ></i>
+                </button>
 
-        current.querySelector("section.slider-wrapper").addEventListener("click", (e) => {
-            e.stopPropagation()
-        })
+                {isOpen && (
+                  <div className="px-4 pb-6 pt-1">
+                    <p className="text-xs sm:text-sm text-zinc-600 mb-4 font-medium">
+                      {category.subtitle}
+                    </p>
 
-        if (!e.target.closest(".accordion .slider-wrapper")) {
-            current.classList.toggle("active")
-        }
+                    <Swiper
+                      slidesPerView={1.08}
+                      spaceBetween={14}
+                      pagination={{ clickable: true }}
+                      modules={[Pagination]}
+                      className="!pb-10"
+                    >
+                      {category.items.map((item) => (
+                        <SwiperSlide key={item.title} className="h-auto">
+                          <div className="h-full rounded-2xl bg-white border border-zinc-200 p-5 flex flex-col justify-between shadow-sm">
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-zinc-900">
+                                  <i className={`bi ${item.icon} text-2xl inline-flex`}></i>
+                                </div>
+                                <span className="rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-bold text-zinc-700">
+                                  {item.badge}
+                                </span>
+                              </div>
 
-        document.querySelectorAll(".accordion-items").forEach((para) => {
-            if (para.getAttribute("data-id") !== current.getAttribute("data-id")) {
-                para.classList.remove("active");
-                para.querySelector("section").style.height = `0px`;
-                para.querySelector("i").style.transform = `rotateX(0deg)`
-            }
-        })
+                              <h3 className="mt-4 text-base font-black text-zinc-900">
+                                {item.title}
+                              </h3>
+                              <p className="mt-1 text-xs font-bold text-amber-600">
+                                {item.priceHint}
+                              </p>
 
-
-        if (current.classList.contains("active")) {
-            current.querySelector("section").style.height = `${_height}px`
-            current.querySelector("i").style.transform = `rotateX(180deg)`
-        } else {
-            current.querySelector("section").style.height = `0px`;
-            current.querySelector("i").style.transform = `rotateX(0deg)`
-        }
-
-    }
-
-
-
-
-    return (
-        <section className='shopping mt-9 px-3 mx-auto sm:w-[90%] lg:mt-[8%]'>
-            <div className='2xl:container mx-auto'>
-
-                <div className="flex flex-row-reverse justify-between shopping-top">
-
-                    <section>
-                        <h1 className="fz-18">فروشگاه</h1>
-                    </section>
-
-                    <section>
-                        <p className="self-yellow font-extrabold flex items-center"><i className="bi bi-chevron-left inline-flex mx-1"></i>برو به فروشگاه</p>
-                    </section>
-
-                </div>
-                {/* ***********************start of accordion menu********************************************** */}
-
-                <section className='accordion mt-7 lg:hidden'>
-                    <div className='accordion-items accordion-1' data-id="1" onClick={accordionHandler}>
-                        <div className='shopping-details flex justify-between flex-row-reverse'>
-                            <div className='flex flex-row-reverse items-center'>
-                                <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/internet-packages.svg" alt="" /></figure>
-                                <p>بسته های اینترنت</p>
+                              <ul className="mt-4 space-y-2 border-t border-zinc-100 pt-4">
+                                {item.features.map((feat) => (
+                                  <li
+                                    key={feat}
+                                    className="flex items-start gap-2 text-xs text-zinc-600 font-medium"
+                                  >
+                                    <i className="bi bi-check2-circle text-amber-500 text-sm shrink-0"></i>
+                                    <span>{feat}</span>
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
 
-                            <div className='self-yellow flex items-center'><i className='bi bi-chevron-down inline-flex'></i></div>
-                        </div>
-                        <section className='slider-wrapper'>
-                            <h3 className='text-right my-7'>بسته‌های اینترنت پرسرعت و به‌صرفه، با حجم های متنوع</h3>
-                            <Swiper
-                                effect={"flip"}
-                                grabCursor={true}
-                                pagination={true}
-                                modules={[EffectFlip, Pagination]}
-                                className="mySwiper"
+                            <button
+                              type="button"
+                              className="mt-6 w-full rounded-full bg-[#ffcc00] hover:bg-amber-300 text-zinc-950 py-2.5 px-4 text-xs font-black flex items-center justify-between transition"
                             >
+                              <span>{item.cta}</span>
+                              <i className="bi bi-arrow-left inline-flex"></i>
+                            </button>
+                          </div>
+                        </SwiperSlide>
+                      ))}
+                    </Swiper>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/4g.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold rtl'>بسته اینترنت همراه 4g</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='flex flex-row-reverse'>سرعت بالای اینترنت</li>
-
-                                                <li className='flex flex-row-reverse my-2'>بسته‌های اینترنت به صرفه</li>
-
-                                                <li className='flex flex-row-reverse'>خرید و فعالسازی آسان</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/td-lte.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold rtl'>بسته اینترنت همراه TD-LTE</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='rtl'>بسته‌های ویژه برای مودم‌های اینترنت ثابت TD-LTE</li>
-
-                                                <li className='flex flex-row-reverse my-2'> مناسب برای مصرف خانگی و اداری</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/multi-user.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold'>بسته اینترنت چندکاربره</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='flex flex-row-reverse'>مصرف اینترنت اشتراکی بدون محدودیت زمانی و مکانی</li>
-
-                                                <li className='flex flex-row-reverse my-2'> صرفه‌جویی در هزینهٔ خرید بسته‌های اینترنت</li>
-
-                                                <li className='flex flex-row-reverse'>فعالسازی تنها با یک کد دستوری</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                            </Swiper>
-                        </section>
-                    </div>
-
-                    <div className='accordion-items my-5' data-id="2" onClick={accordionHandler}>
-                        <div className='shopping-details flex justify-between flex-row-reverse'>
-                            <div className='flex flex-row-reverse items-center'>
-                                <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/simcard.svg" alt="" /></figure>
-                                <p>سیم کارت</p>
-                            </div>
-
-                            <div className='self-yellow flex items-center'><i className='bi bi-chevron-down inline-flex'></i></div>
-                        </div>
-                        <section className='slider-wrapper'>
-                            <h3 className='text-right my-7'>!سیم‌کارت‌های گوناگون با مزایای منحصر به فرد و هدایای ویژه</h3>
-                            <Swiper
-                                effect={"flip"}
-                                grabCursor={true}
-                                pagination={true}
-                                modules={[EffectFlip, Pagination]}
-                                className="mySwiper"
-                            >
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/postpaid-simcard.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold'>سیم کارت اعتباری</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۵</span>گیگابایت اینترنت هدیه</li>
-
-                                                <li className='flex flex-row-reverse my-2'><span className='pl-1'>۶۰</span>دقیقه مکالمهٔ رایگان با تمام خطوط داخلی کشور</li>
-
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۶۰</span>پیامک رایگان به تمام خطوط داخلی کشور</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/0900-SimCards.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold flex'><span className='pr-1'>0900</span>سیم کارت باپیش شماره</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۸</span>گیگابایت اینترنت</li>
-
-                                                <li className='flex flex-row-reverse my-2'><span className='pl-1'>۹۰۰</span>دقیقه مکالمهٔ با خطوط داخلی کشور</li>
-
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۵۰۰</span>عدد پیامک به خطوط داخلی کشور</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/postpaid-simcard.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold'>سیم کارت دائمی</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۲۰</span>گیگابایت اینترنت هدیه</li>
-
-                                                <li className='flex flex-row-reverse my-2'><span className='pl-1'>۹۰۰</span>دقیقه مکالمهٔ رایگان با تمام خطوط داخلی کشور</li>
-
-                                                <li className='flex flex-row-reverse'><span className='pl-1'>۹۰۰</span>پیامک رایگان به تمام خطوط داخلی کشور</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                            </Swiper>
-                        </section>
-                    </div>
-
-                    <div className='accordion-items' data-id="3" onClick={accordionHandler}>
-                        <div className='shopping-details flex justify-between flex-row-reverse'>
-                            <div className='flex flex-row-reverse items-center'>
-                                <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/devices.svg" alt="" /></figure>
-                                <p>دستگاه ها</p>
-                            </div>
-
-                            <div className='self-yellow flex items-center'><i className='bi bi-chevron-down inline-flex'></i></div>
-                        </div>
-                        <section className='slider-wrapper'>
-                            <h3 className='text-right my-7'>!با تنوعی از مودم‌ها و دستگاه‌های هوشمند؛ از زندگی در جهان ارتباطات لذت ببرید</h3>
-                            <Swiper
-                                effect={"flip"}
-                                grabCursor={true}
-                                pagination={true}
-                                modules={[EffectFlip, Pagination]}
-                                className="mySwiper"
-                            >
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/postpaid-simcard.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold flex'><span className='pr-1'>FD-M40G1</span>مودم</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li>مودم قابل حمل</li>
-
-                                                <li className='my-2'>شبکه های قابل پشتیبانی</li>
-
-                                                <li className='rtl'>قابلیت اتصال همزمان تا 10 کاربر از طریق Wi-Fi</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-
-                                <SwiperSlide>
-                                    <section className='slider-items p-3 border'>
-                                        <div className='flex flex-col items-center border-b-2'>
-                                            <figure><img src="https://irancell.ir/wp-content/uploads/2022/03/postpaid-simcard.svg" alt="" /></figure>
-                                            <h2 className='my-3 font-extrabold rtl'>مودم جیبی TD-LTE 4.5G هوآوی</h2>
-                                        </div>
-
-                                        <div className='my-3'>
-                                            <ul>
-                                                <li className='rtl my-2'>همراه با سیم کارت TDLTE و سیم کارت FD ایرانسل</li>
-
-                                                <li className='rtl my-2'>مودم نسل 4.5 هوآوی</li>
-                                            </ul>
-                                            <button className="w-full bg-yellow flex items-center justify-between mt-3 text-black font-bold"><i className="bi bi-chevron-left inline-flex text-white"></i>خرید سیم کارت</button>
-                                        </div>
-
-                                    </section>
-                                </SwiperSlide>
-                            </Swiper>
-                        </section>
-                    </div>
-
-                </section>
-                {/* end of accordion mobile */}
-                {/* start of shopping desktop  */}
-                <ShoppingDesktop />
-                {/* end of shopping desktop  */}
-            </div>
-        </section>
-    )
+        {/* Desktop Interactive Storefront */}
+        <ShoppingDesktop />
+      </div>
+    </section>
+  );
 }
 
-export default Shopping
+export default Shopping;
